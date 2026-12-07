@@ -1,0 +1,13 @@
+{
+  "name": "enterprise-cicd-platform",
+  "version": "1.0.0",
+  "description": "Enterprise CI/CD demonstration application",
+  "main": "app/server.js",
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
