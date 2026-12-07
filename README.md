@@ -20,3 +20,4 @@ GitHub → Jenkins → Docker → Ansible → Deployment
 
 Automate application build, testing,
 containerization, deployment and rollback.
+GitHub webhook automatic trigger test
