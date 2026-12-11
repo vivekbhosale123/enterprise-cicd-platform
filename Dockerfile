@@ -3,10 +3,16 @@ FROM node:22-alpine
 
 WORKDIR /app
 
+# Update the global npm installation
+RUN npm install --global npm@latest
+
+# Copy dependency files
 COPY package*.json ./
 
+# Install production dependencies
 RUN npm ci --omit=dev
 
+# Copy application source
 COPY app/ ./app/
 
 ENV PORT=3000

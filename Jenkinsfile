@@ -82,20 +82,18 @@ pipeline {
         }
 
         stage('Trivy Security Scan') {
-            steps {
-                echo 'Scanning Docker image for vulnerabilities...'
-
-                sh '''
-                    trivy image \
-                    --scanners vuln \
-                    --severity HIGH,CRITICAL \
-                    --exit-code 1 \
-                    "$BUILT_IMAGE"
-                '''
-
-                echo 'Trivy security scan passed!'
-            }
-        }
+    steps {
+        echo 'Scanning Docker image for vulnerabilities...'
+        sh '''
+            trivy image \
+              --scanners vuln \
+              --severity HIGH,CRITICAL \
+              --exit-code 1 \
+              "$BUILT_IMAGE"
+        '''
+        echo 'Trivy security scan passed!'
+    }
+}
 
         stage('Verify Docker Image') {
             steps {
