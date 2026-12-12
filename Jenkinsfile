@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -82,18 +83,47 @@ pipeline {
         }
 
         stage('Trivy Security Scan') {
-    steps {
-        echo 'Scanning Docker image for vulnerabilities...'
-        sh '''
-            trivy image \
-              --scanners vuln \
-              --severity HIGH,CRITICAL \
-              --exit-code 1 \
-              "$BUILT_IMAGE"
-        '''
-        echo 'Trivy security scan passed!'
-    }
-}
+            steps {
+                echo 'Scanning Docker image for vulnerabilities...'
+
+                sh '''
+                    trivy image \
+                      --scanners vuln \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 1 \
+                      "$BUILT_IMAGE"
+                '''
+
+                echo 'Trivy security scan passed!'
+            }
+        }
+
+        stage('Push Image to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            -u "$DOCKERHUB_USER" \
+                            --password-stdin
+
+                        docker tag "$BUILT_IMAGE" \
+                            "$DOCKERHUB_USER/shop-app:$IMAGE_TAG"
+
+                        docker push "$DOCKERHUB_USER/shop-app:$IMAGE_TAG"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
 
         stage('Verify Docker Image') {
             steps {
@@ -106,6 +136,7 @@ pipeline {
         success {
             echo 'CI PIPELINE SUCCESSFUL!'
             echo "Docker image: ${env.BUILT_IMAGE}"
+            echo "Docker Hub image: ${env.DOCKERHUB_USER}/shop-app:${env.IMAGE_TAG}"
         }
 
         failure {
